@@ -26,7 +26,7 @@ window.VIDEOCV_DATA = {
             id: "0",
             title: "Nessun settore selezionato",
             desc: "",
-            label: "-- Scegli il tuo settore professionale (Zihlmann) --",
+            label: "-- Scegli il tuo settore professionale --",
             placeholder: "Es: Buongiorno! Mi chiamo Marco, ho 16 anni e vivo a Bellinzona. Con questo video mi candido per un posto di apprendistato come..."
         },
         {
