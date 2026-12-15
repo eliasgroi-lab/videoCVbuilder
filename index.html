@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video CV Builder – Città dei mestieri della Svizzera italiana</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/data.js" defer></script>
+    <script src="js/export.js" defer></script>
+    <script src="js/app.js" defer></script>
+</head>
+<body>
+
+    <!-- HEADER ISTITUZIONALE CDMSI -->
+    <header class="app-header no-print">
+        <div class="header-inner">
+            <div class="brand">
+                <img src="assets/CM_logo-uff_vuoto.png" alt="Logo Città dei mestieri della Svizzera italiana" class="brand-logo">
+                <div class="brand-text">
+                    <div class="brand-title-row">
+                        <h1>Video CV Builder</h1>
+                        <span class="badge-edition">Edizione SEMO</span>
+                    </div>
+                    <p class="brand-subtitle">Crea il tuo copione passo dopo passo</p>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <div class="progress-wrapper">
+                    <div class="progress-labels">
+                        <span id="saveIndicator" class="save-indicator">✓ Salvato</span>
+                        <span class="progress-title">Progresso</span>
+                    </div>
+                    <div class="progress-track" aria-label="Avanzamento compilazione">
+                        <div id="progressBar" class="progress-fill" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="toolbar-buttons">
+                    <button type="button" id="btnSaveTop" class="btn btn-outline-primary" title="Scarica un file .json da salvare sul tuo Drive">
+                        💾 Salva su file
+                    </button>
+                    <button type="button" id="btnOpenTop" class="btn btn-outline-secondary" title="Ricarica un file .json salvato in precedenza">
+                        📂 Apri file
+                    </button>
+                    <input type="file" id="importFileInput" accept=".json" class="sr-only" aria-label="Seleziona file progetto">
+                    <button type="button" id="btnViewMode" class="btn btn-neutral" title="Passa dalla vista a passi alla vista completa">
+                        Vista Completa
+                    </button>
+                    <button type="button" id="btnReset" class="btn btn-ghost" title="Cancella tutto e ricomincia">
+                        Ricomincia
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- BANNER DETTATURA VOCALE LIVE -->
+    <div id="liveSpeechBanner" class="speech-banner hidden no-print" role="status" aria-live="polite">
+        <span class="speech-pulse" aria-hidden="true"></span>
+        <div class="speech-text">
+            <strong>🎤 Ti sto ascoltando... Parla pure!</strong>
+            <span id="liveSpeechPreview">In attesa della voce...</span>
+        </div>
+        <button type="button" id="btnStopDictation" class="btn btn-primary btn-sm">Ferma</button>
+    </div>
+
+    <!-- NOTIFICA TOAST (Salvataggio / Caricamento / Copia) -->
+    <div id="fileToast" class="toast hidden no-print" role="status" aria-live="polite">
+        <span aria-hidden="true">✅</span>
+        <span id="fileToastText">Operazione completata!</span>
+    </div>
+
+    <!-- CONTENUTO PRINCIPALE -->
+    <main class="container">
+
+        <!-- AVVISO KIOSK / DRIVE -->
+        <div class="info-banner no-print">
+            <span class="info-icon" aria-hidden="true">💡</span>
+            <p>
+                <strong>Non fai in tempo a finire oggi?</strong> Su questi PC i dati si cancellano allo spegnimento: clicca su
+                <strong>"💾 Salva su file"</strong> in alto e metti il file sul tuo <strong>Drive</strong>. La prossima volta clicca su
+                <strong>"📂 Apri file"</strong> per ripartire esattamente da qui!
+            </p>
+        </div>
+
+        <!-- SELETTORE SETTORI PROFESSIONALI DI ZIHLMANN -->
+        <section class="card card-sector no-print">
+            <div class="sector-header">
+                <span class="sector-icon" aria-hidden="true">🧭</span>
+                <div>
+                    <label for="sectorSelect" class="field-label-lg">
+                        In quale settore professionale ti stai candidando?
+                    </label>
+                    <p class="helper-text">Scegli il tuo settore (classificazione Zihlmann) per adattare gli esempi di aiuto qui sotto.</p>
+                </div>
+            </div>
+            <select id="sectorSelect" class="select-input"></select>
+        </section>
+
+        <!-- BARRA NAVIGAZIONE WIZARD A 5 PASSI -->
+        <nav id="wizardNav" class="wizard-nav no-print" aria-label="Passaggi del Video CV">
+            <button type="button" class="step-tab active" data-step="1">1. Chi sono</button>
+            <button type="button" class="step-tab" data-step="2">2. Motivazione</button>
+            <button type="button" class="step-tab" data-step="3">3. Carattere</button>
+            <button type="button" class="step-tab" data-step="4">4. Esperienze</button>
+            <button type="button" class="step-tab" data-step="5">5. Finale</button>
+        </nav>
+
+        <!-- PASSO 1: PRESENTAZIONE (FISSA) -->
+        <section id="step_1" class="card step-section no-print">
+            <div class="step-header">
+                <span class="step-badge badge-required">Passo 1 • Obbligatorio</span>
+                <h2>Io... Mi presento!</h2>
+            </div>
+            <p class="step-desc">Questa è la prima frase del tuo video. Clicca sui bottoncini qui sotto se non sai come iniziare, oppure usa il microfono per dettare.</p>
+
+            <div class="input-panel">
+                <div class="label-row">
+                    <label for="fixed_intro" class="field-label">
+                        📌 Chi sei, quanti anni hai, da dove vieni e per quale professione ti stai candidando?
+                    </label>
+                    <button type="button" class="btn btn-mic" data-mic-target="fixed_intro" title="Detta la risposta con la voce">
+                        🎤 <span>Detta a voce</span>
+                    </button>
+                </div>
+                <textarea id="fixed_intro" rows="3" class="text-input" placeholder="Es: Buongiorno! Mi chiamo Marco, ho 16 anni e vivo a Bellinzona..."></textarea>
+                <div class="starters-block">
+                    <span class="starters-label">💡 Aiuto per iniziare (clicca per inserire nel testo):</span>
+                    <div id="starters_intro" class="starters-grid"></div>
+                </div>
+            </div>
+
+            <div class="step-footer step-footer-end wizard-controls">
+                <button type="button" class="btn btn-primary btn-nav-step" data-target-step="2">
+                    Vai al Passo 2 (Motivazione) ➔
+                </button>
+            </div>
+        </section>
+
+        <!-- PASSO 2: MOTIVAZIONE (SCELTA 1 SU 5) -->
+        <section id="step_2" class="card step-section hidden no-print">
+            <div class="step-header">
+                <span class="step-badge badge-choice">Passo 2 • Scegline 1</span>
+                <h2>Motivi della scelta: Perché questo lavoro?</h2>
+            </div>
+            <p class="step-desc">Clicca sulla domanda che ti ispira di più e usa gli spunti per raccontare la tua scelta.</p>
+
+            <div id="motivation_list" class="options-stack"></div>
+
+            <div class="step-footer wizard-controls">
+                <button type="button" class="btn btn-neutral btn-nav-step" data-target-step="1">⬅ Indietro</button>
+                <button type="button" class="btn btn-primary btn-nav-step" data-target-step="3">
+                    Vai al Passo 3 (Carattere) ➔
+                </button>
+            </div>
+        </section>
+
+        <!-- PASSO 3: CARATTERE E IDENTITÀ (SCELTA 1 SU 5) -->
+        <section id="step_3" class="card step-section hidden no-print">
+            <div class="step-header">
+                <span class="step-badge badge-choice">Passo 3 • Scegline 1</span>
+                <h2>Caratteristiche, Competenze e Percorso</h2>
+            </div>
+            <p class="step-desc">Fai capire al datore di lavoro chi sei, cosa sai fare o cosa hai imparato anche da un cambio di strada.</p>
+
+            <div class="connector-bar">
+                <label for="conn_identity" class="connector-label">🔗 Parola-ponte per legare il discorso (opzionale):</label>
+                <select id="conn_identity" class="select-input select-sm"></select>
+            </div>
+
+            <div id="identity_list" class="options-stack"></div>
+
+            <div class="step-footer wizard-controls">
+                <button type="button" class="btn btn-neutral btn-nav-step" data-target-step="2">⬅ Indietro</button>
+                <button type="button" class="btn btn-primary btn-nav-step" data-target-step="4">
+                    Vai al Passo 4 (Esperienze) ➔
+                </button>
+            </div>
+        </section>
+
+        <!-- PASSO 4: ESPERIENZE E TEMPO LIBERO (SCELTA 1 O 2 SU 6) -->
+        <section id="step_4" class="card step-section hidden no-print">
+            <div class="step-header">
+                <span class="step-badge badge-multi">Passo 4 • Scegline 1 o 2</span>
+                <h2>Stage, Tempo Libero e Lingue</h2>
+            </div>
+            <p class="step-desc">Scegli <strong>una oppure due domande</strong> per raccontare cosa hai già sperimentato nella pratica.</p>
+
+            <div class="connector-bar">
+                <label for="conn_experience" class="connector-label">🔗 Parola-ponte per legare il discorso (opzionale):</label>
+                <select id="conn_experience" class="select-input select-sm"></select>
+            </div>
+
+            <div id="experience_list" class="options-stack"></div>
+
+            <div class="step-footer wizard-controls">
+                <button type="button" class="btn btn-neutral btn-nav-step" data-target-step="3">⬅ Indietro</button>
+                <button type="button" class="btn btn-primary btn-nav-step" data-target-step="5">
+                    Vai al Passo 5 (Il Finale) ➔
+                </button>
+            </div>
+        </section>
+
+        <!-- PASSO 5: CHIUSURA E CALL TO ACTION (FISSA) -->
+        <section id="step_5" class="card step-section hidden no-print">
+            <div class="step-header">
+                <span class="step-badge badge-required">Passo 5 • Obbligatorio</span>
+                <h2>Futuro, Perché scegliere me e Saluti</h2>
+            </div>
+            <p class="step-desc">Lascia il segno! Completa questi ultimi tre punti per chiudere il tuo Video CV.</p>
+
+            <div class="panels-stack">
+                <!-- 5.1 Futuro -->
+                <div class="input-panel">
+                    <div class="label-row">
+                        <label for="fixed_future" class="field-label">
+                            🚀 1. Futuro: Come ti vedi tra 3 o 4 anni, dopo l'apprendistato?
+                        </label>
+                        <button type="button" class="btn btn-mic" data-mic-target="fixed_future" title="Detta la risposta con la voce">
+                            🎤 <span>Detta a voce</span>
+                        </button>
+                    </div>
+                    <textarea id="fixed_future" rows="2" class="text-input" placeholder="Es: Dopo l'apprendistato il mio obiettivo è avere il mio attestato federale in mano ed essere autonomo..."></textarea>
+                    <div class="starters-block">
+                        <div id="starters_future" class="starters-grid"></div>
+                    </div>
+                </div>
+
+                <!-- 5.2 Perché scegliere me -->
+                <div class="input-panel">
+                    <div class="label-row">
+                        <label for="fixed_promise" class="field-label">
+                            🤝 2. Perché scegliere me: Quali sono i tuoi punti forti (atout) per l'azienda?
+                        </label>
+                        <button type="button" class="btn btn-mic" data-mic-target="fixed_promise" title="Detta la risposta con la voce">
+                            🎤 <span>Detta a voce</span>
+                        </button>
+                    </div>
+                    <textarea id="fixed_promise" rows="2" class="text-input" placeholder="Es: Sceglietemi perché sono puntuale, imparo in fretta e ho tanta voglia di mettermi in gioco..."></textarea>
+                    <div class="starters-block">
+                        <div id="starters_promise" class="starters-grid"></div>
+                    </div>
+                </div>
+
+                <!-- 5.3 Saluti e Contatti -->
+                <div class="input-panel">
+                    <div class="label-row">
+                        <label for="fixed_cta" class="field-label">
+                            👋 3. Contatti e Saluti: Ringrazia e chiedi un colloquio o uno stage! (Bonus: puoi salutare anche in un'altra lingua)
+                        </label>
+                        <button type="button" class="btn btn-mic" data-mic-target="fixed_cta" title="Detta la risposta con la voce">
+                            🎤 <span>Detta a voce</span>
+                        </button>
+                    </div>
+                    <textarea id="fixed_cta" rows="2" class="text-input" placeholder="Es: Vi ringrazio per il vostro interesse! Mi trovate ai contatti nel mio CV per un colloquio o uno stage di prova. A presto!"></textarea>
+                    <div class="starters-block">
+                        <div id="starters_cta" class="starters-grid"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="step-footer wizard-controls">
+                <button type="button" class="btn btn-neutral btn-nav-step" data-target-step="4">⬅ Indietro</button>
+            </div>
+        </section>
+
+        <!-- AVVISO CAMPI MANCANTI -->
+        <div id="validationAlert" class="alert-box hidden no-print" role="alert">
+            <span class="alert-icon" aria-hidden="true">⚠️</span>
+            <div>
+                <h3>Quasi pronto! Completa ancora questi passaggi:</h3>
+                <ul id="validationList"></ul>
+            </div>
+        </div>
+
+        <!-- PULSANTE GENERA COPIONE -->
+        <div class="generate-wrapper no-print">
+            <button type="button" id="btnGenerate" class="btn btn-primary btn-hero">
+                ✨ Genera il tuo Copione Finale
+            </button>
+        </div>
+
+        <!-- SEZIONE OUTPUT: IL COPIONE FINALE -->
+        <section id="scriptOutputContainer" class="output-section hidden">
+
+            <!-- Intestazione visibile SOLO su foglio stampato -->
+            <div id="printHeader" class="print-only print-header">
+                <div class="print-header-left">
+                    <img src="assets/CM_logo-uff_vuoto.png" alt="Logo Città dei mestieri" class="print-logo">
+                    <div>
+                        <h1>Il mio Copione per il Video CV</h1>
+                        <p id="printSectorLabel" class="print-sector"></p>
+                    </div>
+                </div>
+                <div class="print-header-right">
+                    <strong>Città dei mestieri della Svizzera italiana</strong><br>
+                    Semestre di Motivazione (SEMO)
+                </div>
+            </div>
+
+            <div id="scriptCard" class="script-card">
+                <div class="script-card-header no-print">
+                    <div class="status-badges">
+                        <span class="pill pill-success">Pronto</span>
+                        <span id="readingTimeBadge" class="pill pill-info">⏱️ Calcolo durata...</span>
+                    </div>
+                    <h2>Il tuo Copione Completo</h2>
+                    <p class="script-hint">Puoi cliccare dentro il testo qui sotto per correggere o aggiungere dettagli prima di inviarlo o stamparlo.</p>
+
+                    <!-- GRIGLIA AZIONI SU 2 RIGHE (Anti-taglio su tutti gli schermi) -->
+                    <div class="output-actions">
+                        <button type="button" id="btnTeleprompter" class="btn btn-teleprompter btn-full">
+                            🎥 Avvia Gobbo Elettronico (Teleprompter a tutto schermo)
+                        </button>
+                        <div class="output-actions-grid">
+                            <button type="button" id="btnEmail" class="btn btn-primary">
+                                ✉️ Invia a Elia Sgroi
+                            </button>
+                            <button type="button" id="btnCopy" class="btn btn-dark-outline">
+                                📋 Copia Testo
+                            </button>
+                            <button type="button" id="btnSaveBottom" class="btn btn-dark-outline">
+                                💾 Salva su file
+                            </button>
+                            <button type="button" id="btnPrint" class="btn btn-success">
+                                🖨️ Stampa Copione
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="emailConfirmNote" class="email-note hidden">
+                        ✅ <strong>Finestra di posta aperta!</strong> Abbiamo anche copiato automaticamente il testo negli appunti: se usi la Webmail sul browser, ti basta fare <strong>Incolla (Ctrl+V)</strong> nel messaggio per <strong>elia.sgroi@edu.ti.ch</strong>.
+                    </div>
+                </div>
+
+                <!-- Testo editabile del copione -->
+                <div id="finalScriptText" class="final-script-box" contenteditable="true" aria-label="Testo modificabile del copione"></div>
+
+                <!-- Checklist del Regista (schermo) -->
+                <div class="checklist-box no-print">
+                    <h3>🎬 Checklist del Regista (Controlla prima di registrare!)</h3>
+                    <div id="checklistGrid" class="checklist-grid"></div>
+                </div>
+
+                <!-- Checklist per la stampa -->
+                <div id="printChecklist" class="print-only print-checklist">
+                    <p class="print-checklist-title">PRIMA DI REGISTRARE CONTROLLA QUESTI 4 PUNTI:</p>
+                    <p>[ &nbsp; ] Luce di fronte al viso &nbsp;&nbsp;&nbsp; [ &nbsp; ] Telefono/webcam fermi ad altezza occhi &nbsp;&nbsp;&nbsp; [ &nbsp; ] Stanza silenziosa &nbsp;&nbsp;&nbsp; [ &nbsp; ] Abbigliamento adatto e sorriso!</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL TELEPROMPTER / GOBBO ELETTRONICO -->
+    <div id="teleprompterModal" class="modal-fullscreen hidden no-print" role="dialog" aria-modal="true" aria-label="Modalità Teleprompter">
+        <div class="prompter-toolbar">
+            <div class="prompter-title">
+                <span aria-hidden="true">🎥</span>
+                <div>
+                    <strong>Modalità Teleprompter (Gobbo)</strong>
+                    <small>Guarda verso la fotocamera mentre leggi!</small>
+                </div>
+            </div>
+            <div class="prompter-controls">
+                <label class="speed-control">
+                    <span>Velocità:</span>
+                    <input type="range" id="prompterSpeed" min="1" max="5" value="2">
+                </label>
+                <button type="button" id="prompterPlayBtn" class="btn btn-success btn-sm">▶ Avvia Scorrimento</button>
+                <button type="button" id="btnClosePrompter" class="btn btn-neutral btn-sm">✕ Chiudi</button>
+            </div>
+        </div>
+        <div id="prompterViewport" class="prompter-viewport">
+            <div class="prompter-spacer-top"></div>
+            <div id="prompterText" class="prompter-text"></div>
+            <div class="prompter-spacer-bottom"></div>
+        </div>
+    </div>
+
+    <!-- MODAL AIUTO DETTATURA VOCALE (Piano B Windows + H) -->
+    <div id="dictationHelpModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="dictationHelpTitle">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <span class="modal-icon" aria-hidden="true">🎤</span>
+                <h3 id="dictationHelpTitle">Come dettare con la voce sul PC</h3>
+            </div>
+            <p id="dictationHelpReason" class="helper-text"></p>
+            <div class="modal-tip-box">
+                <p class="tip-title">💡 Trucco rapido su Windows (Funziona sempre!):</p>
+                <ol>
+                    <li>Clicca dentro la casella di testo dove vuoi scrivere.</li>
+                    <li>Premi insieme sulla tastiera i tasti <kbd>Windows ⊞</kbd> + <kbd>H</kbd>.</li>
+                    <li>Parla al microfono: il PC scriverà tutto da solo!</li>
+                </ol>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btnCloseDictationHelp" class="btn btn-primary">Ho capito, grazie!</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER CREDITI -->
+    <footer class="app-footer no-print">
+        <div class="footer-inner">
+            <span><strong>Semestre di Motivazione (SEMO)</strong> • Città dei mestieri della Svizzera italiana</span>
+            <span>Ideato da <strong>Elia Sgroi</strong> con <strong>Gemini</strong> ✨</span>
+        </div>
+    </footer>
+
+</body>
+</html>
